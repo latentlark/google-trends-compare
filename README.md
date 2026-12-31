@@ -74,7 +74,7 @@ That is 731 daily rows. The cost is 7 series + 14 daily-history-years, about **$
   "tier": 1
 }
 ```
-`wide` format: one row per country × date.
+`wide` format: one row per country × date. If the upstream result has hourly resolution, `date` contains the full ISO 8601 UTC timestamp (e.g. `2026-12-01T01:00:00+00:00`) in either format; daily and coarser rows still use `YYYY-MM-DD`.
 ```json
 {
   "geo": "JP",
