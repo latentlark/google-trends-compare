@@ -104,9 +104,13 @@ def run_job(inp: dict, log=print):
                 tm = google_time(time_range, s, e) if not wins else f"{s} {e}"
                 res = scaler.compare(kws, tm, anchor, scale_mode, max_ratio=ratio)
                 norm = normalise(res["values"])
-                dates = [day(t) for t in res["times"]]
                 rname = _res_name(res["times"])
-                pdates = {day(t) for t in res["partial"]}
+                # Hourly observations must retain their UTC timestamp: truncating
+                # to a date overwrites 23 of 24 points in wide output.
+                def output_time(t):
+                    return dt.datetime.fromtimestamp(int(t), dt.timezone.utc) if rname == "hourly" else day(t)
+                dates = [output_time(t) for t in res["times"]]
+                pdates = {output_time(t) for t in res["partial"]}
                 all_rows += _rows({k: list(zip(dates, v)) for k, v in norm.items()}, geo, time_range, rname,
                                   pdates, scale_id, res["tiers"], wide)
                 gq.update({"method": res["qa"]["method"], "resolution": rname, "points": len(dates),
